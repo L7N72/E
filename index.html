@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite City - الموقع الرسمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0a0c0f;
+            --card-bg: #13181e;
+            --primary-ice: #6ec1e8;
+            --secondary-ice: #3a8bb5;
+            --accent-glow: rgba(110, 193, 232, 0.35);
+            --text-main: #f3f7fa;
+            --text-muted: #9aa7b4;
+            --danger-red: #9b2c3e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at top center, #1a222c 0%, #0a0c0f 75%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navbar with Top Banner Background */
+        .navbar {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 600px;
+            height: 68px;
+            background: linear-gradient(rgba(10, 12, 15, 0.68), rgba(10, 12, 15, 0.82)), url('https://i.imgur.com/EDpmRmG.jpeg') center/cover no-repeat;
+            background-color: #13181e;
+            border: 1px solid rgba(110, 193, 232, 0.4);
+            border-radius: 20px;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+        }
+
+        /* اليمين: الشعار والاسم */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 900;
+            font-size: 19px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--primary-ice);
+            box-shadow: 0 0 12px var(--accent-glow);
+            background: #0d1014;
+            flex-shrink: 0;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* اليسار: زر القائمة */
+        .menu-btn {
+            background: rgba(19, 24, 30, 0.8);
+            border: 1px solid rgba(110, 193, 232, 0.35);
+            border-radius: 12px;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-ice);
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .menu-btn:hover {
+            background: var(--secondary-ice);
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+
+        .menu-btn i {
+            transition: transform 0.35s ease;
+        }
+
+        .menu-btn.open i {
+            transform: rotate(90deg);
+        }
+
+        /* Navigation Dropdown Modal with Smooth Animation */
+        .nav-overlay {
+            position: fixed;
+            top: 92px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-15px) scale(0.95);
+            width: 92%;
+            max-width: 600px;
+            background: rgba(14, 18, 24, 0.96);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(110, 193, 232, 0.4);
+            border-radius: 24px;
+            padding: 18px;
+            z-index: 999;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .nav-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        .nav-item {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 14px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            border-radius: 14px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: background 0.25s ease, transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .nav-overlay.active .nav-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-overlay.active .nav-item:nth-child(1) { transition-delay: 0.04s; }
+        .nav-overlay.active .nav-item:nth-child(2) { transition-delay: 0.08s; }
+        .nav-overlay.active .nav-item:nth-child(3) { transition-delay: 0.12s; }
+        .nav-overlay.active .nav-item:nth-child(4) { transition-delay: 0.16s; }
+        .nav-overlay.active .nav-item:nth-child(5) { transition-delay: 0.20s; }
+
+        .nav-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .nav-item:hover, .nav-item.active-link {
+            background: linear-gradient(90deg, var(--secondary-ice), #235875);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        /* Main Container */
+        .container {
+            width: 92%;
+            max-width: 600px;
+            margin: 105px auto 50px;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: pageReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pageReveal {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Home Hero Section */
+        .home-hero {
+            text-align: center;
+            padding: 35px 15px 20px;
+        }
+
+        .hero-logo-wrap {
+            width: 165px;
+            height: 165px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-ice);
+            overflow: hidden;
+            background: #0d1014;
+            animation: logoPulse 2.4s infinite ease-in-out;
+        }
+
+        .hero-logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(110, 193, 232, 0.4);
+            }
+            50% {
+                transform: scale(1.07);
+                box-shadow: 0 0 40px rgba(110, 193, 232, 0.8);
+            }
+        }
+
+        .hero-title {
+            font-size: 40px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 4px 20px rgba(110, 193, 232, 0.45);
+        }
+
+        .hero-desc {
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.85;
+            max-width: 480px;
+            margin: 0 auto 32px;
+        }
+
+        .social-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-discord {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 310px;
+            padding: 15px 28px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #6ec1e8 0%, #2d6f94 100%);
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(110, 193, 232, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-discord:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(110, 193, 232, 0.6);
+        }
+
+        .btn-x {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 260px;
+            padding: 13px 26px;
+            border-radius: 50px;
+            background: #10141a;
+            border: 1px solid rgba(110, 193, 232, 0.25);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .btn-x:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-ice);
+        }
+
+        /* Section Titles */
+        .section-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary-ice);
+            text-shadow: 0 0 20px var(--accent-glow);
+            margin-bottom: 10px;
+        }
+
+        .title-line {
+            width: 70px;
+            height: 4px;
+            background: var(--primary-ice);
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+
+        /* Rule Cards (Accordion Style with Right Icons & Animation) */
+        .rule-card {
+            margin-bottom: 20px;
+            border-radius: 22px;
+            overflow: hidden;
+            background: rgba(19, 24, 30, 0.72);
+            border: 1px solid rgba(110, 193, 232, 0.22);
+            transition: transform 0.25s ease;
+        }
+
+        .rule-banner {
+            background: linear-gradient(135deg, #4b9bc4 0%, #1e4259 100%);
+            padding: 20px 22px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            border-radius: 22px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .rule-banner:hover {
+            filter: brightness(1.08);
+        }
+
+        .rule-banner:active {
+            transform: scale(0.98);
+        }
+
+        /* الأيقونات على اليمين */
+        .rule-banner i.banner-icon {
+            font-size: 26px;
+            color: #ffffff;
+            width: 36px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .rule-title-group {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+        }
+
+        .rule-banner h2 {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.4;
+            color: #ffffff;
+        }
+
+        .rule-content {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            padding: 0 20px;
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.8;
+            transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, padding 0.35s ease;
+        }
+
+        .rule-content.open {
+            max-height: 2200px;
+            opacity: 1;
+            padding: 24px 20px;
+        }
+
+        .sub-category {
+            color: var(--primary-ice);
+            font-size: 18px;
+            font-weight: 800;
+            margin: 20px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sub-category:first-child {
+            margin-top: 0;
+        }
+
+        .rule-list {
+            list-style: none;
+            padding-right: 5px;
+        }
+
+        .rule-list li {
+            position: relative;
+            padding-right: 20px;
+            margin-bottom: 12px;
+        }
+
+        .rule-list li::before {
+            content: "•";
+            color: var(--primary-ice);
+            font-weight: bold;
+            font-size: 20px;
+            position: absolute;
+            right: 0;
+            top: -3px;
+        }
+
+        .numbered-list {
+            list-style: none;
+            padding-right: 0;
+        }
+
+        .numbered-list li {
+            margin-bottom: 14px;
+            padding-right: 5px;
+        }
+
+        /* Store Tall Box */
+        .store-tall-box {
+            background: rgba(19, 24, 30, 0.78);
+            border: 1px solid rgba(110, 193, 232, 0.25);
+            border-radius: 26px;
+            padding: 65px 25px;
+            min-height: 460px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .store-tall-box h1 {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--primary-ice);
+            margin-bottom: 18px;
+        }
+
+        .store-tall-box p {
+            color: var(--text-muted);
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Glass Box for Activation */
+        .glass-box {
+            background: rgba(19, 24, 30, 0.78);
+            border: 1px solid rgba(110, 193, 232, 0.25);
+            border-radius: 26px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            margin-bottom: 20px;
+        }
+
+        .badge-status {
+            display: inline-block;
+            background: rgba(155, 44, 62, 0.35);
+            border: 1px solid #d9534f;
+            color: #ff8a8a;
+            padding: 11px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* Founders Cards */
+        .founder-card {
+            background: rgba(19, 24, 30, 0.8);
+            border: 1px solid rgba(110, 193, 232, 0.22);
+            border-radius: 24px;
+            padding: 35px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .founder-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-ice);
+        }
+
+        .founder-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            border: 3px solid var(--primary-ice);
+            box-shadow: 0 0 20px var(--accent-glow);
+            background: #0a0c0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: var(--text-muted);
+            font-size: 36px;
+        }
+
+        .founder-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .founder-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary-ice);
+            margin-bottom: 8px;
+            min-height: 28px;
+        }
+
+        .founder-role {
+            font-size: 15px;
+            color: var(--text-muted);
+            min-height: 22px;
+        }
+
+        /* Activation Check Icon */
+        .check-box {
+            width: 110px;
+            height: 110px;
+            background: #ffffff;
+            border-radius: 22px;
+            margin: 25px auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .check-circle {
+            width: 75px;
+            height: 75px;
+            background: #2ecc71;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 38px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <!-- اليمين: الشعار والاسم -->
+        <div class="brand">
+            <div class="brand-logo">
+                <img src="https://i.imgur.com/8OyNvtd.jpeg" alt="Elite City Logo">
+            </div>
+            <span>Elite City</span>
+        </div>
+
+        <!-- اليسار: زر الثلاثة خطوط -->
+        <button class="menu-btn" id="menuToggle" aria-label="القائمة">
+            <i class="fas fa-bars" id="menuIcon"></i>
+        </button>
+    </nav>
+
+    <!-- Dropdown Menu -->
+    <div class="nav-overlay" id="navMenu">
+        <button class="nav-item active-link" onclick="switchPage('home', this)">الرئيسية</button>
+        <button class="nav-item" onclick="switchPage('rules', this)">القوانين</button>
+        <button class="nav-item" onclick="switchPage('store', this)">المتجر</button>
+        <button class="nav-item" onclick="switchPage('founders', this)">المؤسسين</button>
+        <button class="nav-item" onclick="switchPage('activation', this)">التفعيل</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- 1. الرئيسية -->
+        <section id="home" class="page-section active">
+            <div class="home-hero">
+                <div class="hero-logo-wrap">
+                    <img src="https://i.imgur.com/8OyNvtd.jpeg" alt="Elite City Logo">
+                </div>
+                <h1 class="hero-title">Elite City</h1>
+                <p class="hero-desc">
+                    سيرفر ايليت سيتي هو مجتمع متكامل يهدف لتقديم تجربة حياة واقعية فريدة من نوعها. نركز على الاحترافية والعدالة وبناء مجتمع مترابط وممتع لجميع اللاعبين.
+                </p>
+                <div class="social-stack">
+                    <a href="https://discord.gg/ec1" target="_blank" class="btn-discord">
+                        <span>سيرفر الديسكورد</span>
+                        <i class="fab fa-discord"></i>
+                    </a>
+                    <a href="https://x.com/grv7n_?s=11" target="_blank" class="btn-x">
+                        <span>حسابنا في X</span>
+                        <i class="fab fa-x-twitter"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. القوانين -->
+        <section id="rules" class="page-section">
+            <div class="section-header">
+                <h1>قوانين Elite City</h1>
+                <div class="title-line"></div>
+            </div>
+
+            <!-- ميتا جيمنج - Metagaming -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-eye-slash banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>ميتا جيمنج</h2>
+                        <h2>Metagaming</h2>
+                    </div>
+                </div>
+                <div class="rule-content open">
+                    <p style="text-align: center;">اي معلومة تحصل عليها من خارج المدينة مثل معلومة حصلت عليها من بث او دسكورد او مقطع باليوتيوب كلها تعتبر مخالفة.</p>
+                </div>
+            </div>
+
+            <!-- RDM -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-skull banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>القتل العشوائي - RDM</h2>
+                    </div>
+                </div>
+                <div class="rule-content open">
+                    <p style="text-align: center;">قتل الأشخاص دون سبب، تهديد، بصورة عشوائية أو بدون عداوة يعتبر القتل العشوائي ممنوع ومخالف للنظام العام للسيرفر.</p>
+                </div>
+            </div>
+
+            <!-- قانون تقدير الحياة -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-heart-pulse banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>قانون تقدير الحياة - Elite City</h2>
+                    </div>
+                </div>
+                <div class="rule-content open">
+                    <p style="text-align: center;">هي الحفاظ على حياتك وحياة الآخرين، وعدم التهور، وأن لا تستهين بقتل الأشخاص، وأن لا تقاوم المجرم أو الشرطة او اي شخص يحمل سلاح مهما كان خصوصا اذا كنت أعزل، وهذا لا يمنع استعمال حق الدفاع عن النفس عند الضرورة التي تمنعك من طلب مساعدة الشرطة، وبكل الأحوال يجب محاورة اللاعب بشكل جيد والتفاوض معه قبل الشروع بأي عمل يعرض حياة اللاعب الآخر للخطر.</p>
+                </div>
+            </div>
+
+            <!-- القوانين العامة والشروط -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-scroll banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>القوانين العامة والشروط</h2>
+                    </div>
+                </div>
+                <div class="rule-content">
+                    <div class="sub-category"><i class="fas fa-thumbtack" style="color: #ff4d6d;"></i> شروط عامة</div>
+                    <ul class="rule-list">
+                        <li>العمر المسموح لدخول السيرفر: 13 سنة فما فوق.</li>
+                        <li>ممنوع استخدام أي شخصية افتراضية إلا من خلال المتجر فقط.</li>
+                        <li>ممنوع كتابة اسمك باللغة الإنجليزية أو برموز أو تشكيل أو يكون اسم شخصيه مشهوره.</li>
+                        <li>يمنع الدخول من أجهزة غير جهازك الشخصي.</li>
+                        <li>يحق لك امتلاك شخصتين فقط.</li>
+                    </ul>
+
+                    <div class="sub-category"><i class="fas fa-gamepad"></i> اللعب والبث</div>
+                    <ul class="rule-list">
+                        <li>ممنوع الستريم سنايب أو متابعة البثوث أثناء اللعب (عقوبتها شديدة).</li>
+                        <li>ممنوع التواجد في الديسكورد أو التواصل الخارجي مع لاعبين آخرين أثناء اللعب.</li>
+                    </ul>
+
+                    <div class="sub-category"><i class="fas fa-user-shield"></i> القوانين العامة داخل السيرفر</div>
+                    <ul class="rule-list">
+                        <li>ممنوع الاعتداء على البوتات (يعتبرون مواطنين).</li>
+                        <li>ممنوع طلب تعويض عند خسارة أموالك أو أغراضك بسبب التحلل أو المستشفى.</li>
+                        <li>ممنوع الكتابة خارج "الرول بلاي" في تطبيق تويتر، ويمكن الكتابة فقط في الأمور الداخلة في إطار التمثيل وتقمص الشخصيات والسيناريوهات والأمور المكملة لها.</li>
+                        <li>لا يحق لك الدخول في أحداث كبيرة مثلا ( بيع وشراء ) إلا إذا كان بينكم معرفه رول بلاي لمدة لا تقل عن أسبوع.</li>
+                        <li>يمنع القذف، الشتم، الطائفية، السياسة، الدين، أو القبلية (العقوبة: باند نهائي).</li>
+                        <li>يمنع استخدام كلمات غير مفهومة، مشفرة، أو سب مبطن.</li>
+                        <li>يمنع استغلال خدمات الجوال (مثل طلب تاكسي أو خدمات) بهدف الخطف أو القتل.</li>
+                        <li>يمنع توزيع مبالغ كبيرة (10 آلاف فأكثر) إلا إذا كان بينكم معرفة لا تقل عن أسبوع.</li>
+                        <li>يمنع مشاركة أي من حساباتك أو معلوماتك الشخصية (سناب، إنستا، ستيم، ديسكورد... إلخ) مع أي شخص (العقوبة: باند نهائي).</li>
+                        <li>يمنع حمل شخصين في نفس الوقت (حمل + سحب) مهما كانت الأسباب.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- قوانين القيادة -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-car banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>قوانين القيادة</h2>
+                    </div>
+                </div>
+                <div class="rule-content">
+                    <p style="margin-bottom: 12px; color: #fff; font-weight: 700;">القيادة يجب أن تكون واقعية:</p>
+                    <ul class="rule-list">
+                        <li>لا سرعة مفرطة بدون سبب.</li>
+                        <li>لا قطع إشارات عشوائي.</li>
+                        <li>لا تهور بدون داع.</li>
+                        <li>مخالفة هذه القوانين = تحذير Power Gaming أو باند.</li>
+                        <li>يمنع استخدام حركه رفع الدباب و النط من أي مكان سواء الأرصفة القصيرة و ذلك يتضمن ( الجسور - الجدران - المباني - العوائق التي تجعل الدباب يرتفع الى السماء )</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- نظام الوورنات -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-triangle-exclamation banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>نظام الوورنات (التحذيرات)</h2>
+                    </div>
+                </div>
+                <div class="rule-content">
+                    <p style="text-align: center; color: #fff; margin-bottom: 16px;">|| لتنبيه الورنات ليست العقوبه الوحيده للمخالفين يوجد بعض المخالفات مستثناه من الورنات ||</p>
+                    <ul class="rule-list">
+                        <li>1 >> وارن >> بدون اي اجراء.</li>
+                        <li>2 >> وارن >> باند 12 ساعة.</li>
+                        <li>3 >> وارن >> بدون اي اجراء.</li>
+                        <li>4 >> وارن >> باند 24 ساعة.</li>
+                        <li>5 >> وارن >> بدون اي اجراء.</li>
+                        <li>6 >> وارن >> باند 3 ايام.</li>
+                        <li>7 >> وارن >> بدون اي اجراء.</li>
+                        <li>8 >> وارن >> باند 7 ايام.</li>
+                        <li>9 >> وارن >> بدون اي اجراء.</li>
+                        <li>10 >> وارن >> باند 10 ايام.</li>
+                        <li>11 >> وارن >> بدون اي اجراء.</li>
+                        <li>12 >> وارن >> باند اسبوعين.</li>
+                        <li>13 >> وارن >> بدون اي اجراء.</li>
+                        <li>14 >> وارن >> باند 3 اسابيع.</li>
+                        <li>15 >> باند ثلاث أشهر أو نهائي.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- قوانين الشرطة -->
+            <div class="rule-card">
+                <div class="rule-banner" onclick="toggleRule(this)">
+                    <i class="fas fa-handcuffs banner-icon"></i>
+                    <div class="rule-title-group">
+                        <h2>قوانين الشرطة</h2>
+                    </div>
+                </div>
+                <div class="rule-content">
+                    <div class="sub-category">إيقاف الخدمات والمداهمات</div>
+                    <ul class="numbered-list">
+                        <li>1 - يحق للضباط وما فوق برفع طلب إيقاف خدمات الى المحكمة لا يمكن تنفيذ إيقاف الخدمات الا من خلال حكم من المحكمة</li>
+                        <li>2 - يتم طلب المداهمة من خلال الضباط وما فوق ولا يمكن مداهمة أي شخص الا من خلال أمر تنفيذ من المحكمة</li>
+                        <li>3 - في حال حدوث أي مخالفه سواء بالرول بلاي او قوانين الشرطة سوف يتم محاسبة مسؤول الحالة فقط ويتحمل مسؤولية الأفراد</li>
+                        <li>4- يجب على العسكري عدم إخراج السلاح الا بعد ان يقوم المجرم بأخرج اي سلاحه</li>
+                        <li>5 - يجب على العسكري استخدام نفس فئة الأسلحة "خفيف، ثقيل" المستخدمة من المجرم بـ استثناء أوامر القيادة.</li>
+                        <li>6 - على جميع العساكر والأفراد عدم استخدام الأسلحة النارية في حال استخدام المجرم سلاح أبيض، الا في حالة مهاجمة المجرم للعسكري.</li>
+                        <li>7 - في حال التفرقة بين المواطنين في التعامل سواء التفاوض مع مجرم او التعامل مع مسعف او مع مواطن بسوء سيتم تحويل الموضوع رقابياً وأن يتم التعامل الكامل بالرول وفي حدوده فقط</li>
+                    </ul>
+
+                    <div class="sub-category">سلوك رجل الأمن</div>
+                    <p>يجب أن يكون رجل الأمن مهذب تجاه المواطنين ومع زملائهم. يجب أن يكون لبقًا في أداء واجبه، متحكم في أعصابه ويتحمل أقصى درجات الصبر والتقدير، لا يجوز لهم استخدام لغة أو إيماءات بذيئة أو عنيفة تجاه المواطنين أو زملائه في شرطة Elite City.</p>
+                    <p style="margin-top: 12px;">لا يجوز لرجال الأمن ارتكاب أي عمل من أعمال الفساد. وعليهم أيضا معارضة ومكافحة كل هذه الأعمال بصرامة و الإبلاغ عنها.</p>
+                    <p style="margin-top: 12px;">يجب على رجال الأمن تطبيق القانون ، في أدائهم لواجبهم ، احترام وحماية كرامة الإنسان والحفاظ على حقوق الإنسان لجميع الأشخاص ودعمها. تعتبر الخيانة أو التمرد انهيارا خطيرا في الانضباط والنظام داخل حكومة ريسبكت. لذلك، فإن أي رجل أمن يكون متمردا تجاه حكومة Elite City يخضع لإجراءات تأديبية قد تؤدي إلى إنهاء الخدمة أو الإعدام بالرصاص.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. المتجر (مربع طويل) -->
+        <section id="store" class="page-section">
+            <div class="store-tall-box">
+                <h1>المتجر</h1>
+                <p>قريباً جداً... نجهز لكم تجربة تسوق مميزة وحصرية</p>
+                <div class="badge-status">COMING SOON</div>
+            </div>
+        </section>
+
+        <!-- 4. المؤسسين -->
+        <section id="founders" class="page-section">
+            <div class="section-header">
+                <h1>المؤسسين</h1>
+                <div class="title-line"></div>
+            </div>
+
+            <!-- المؤسس 1 -->
+            <div class="founder-card">
+                <div class="founder-avatar">
+                    <img src="https://i.imgur.com/DbRuWpI.png" alt="L7N">
+                </div>
+                <div class="founder-name">L7N</div>
+                <div class="founder-role">Founder</div>
+            </div>
+
+            <!-- المؤسس 2 -->
+            <div class="founder-card">
+                <div class="founder-avatar">
+                    <img src="https://i.imgur.com/Ugll0rj.jpeg" alt="L5N">
+                </div>
+                <div class="founder-name">L5N</div>
+                <div class="founder-role">Founder</div>
+            </div>
+
+            <!-- المؤسس 3 -->
+            <div class="founder-card">
+                <div class="founder-avatar">
+                    <img src="https://i.imgur.com/LQPwefE.jpeg" alt="khaled">
+                </div>
+                <div class="founder-name">khaled</div>
+                <div class="founder-role">Founder</div>
+            </div>
+        </section>
+
+        <!-- 5. التفعيل -->
+        <section id="activation" class="page-section">
+            <div class="section-header">
+                <h1>التفعيل</h1>
+                <div class="title-line"></div>
+            </div>
+
+            <div class="glass-box" style="text-align: right;">
+                <div class="sub-category" style="margin-top: 0;">الشروط العامة</div>
+                <ul class="rule-list">
+                    <li>العمر المسموح لدخول السيرفر: 13 سنة فما فوق.</li>
+                    <li>ممنوع استخدام أي شخصية افتراضية إلا من خلال المتجر فقط.</li>
+                    <li>ممنوع كتابة اسمك باللغة الإنجليزية أو برموز أو تشكيل أو يكون اسم شخصيه مشهوره.</li>
+                    <li>يمنع الدخول من أجهزة غير جهازك الشخصي.</li>
+                    <li>يحق لك امتلاك شخصتين فقط.</li>
+                </ul>
+
+                <div class="check-box">
+                    <div class="check-circle">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const menuIcon = document.getElementById('menuIcon');
+        const navMenu = document.getElementById('navMenu');
+
+        // فتح وإغلاق القائمة العلوية مع أنيميشن
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            menuToggle.classList.toggle('open');
+            if (navMenu.classList.contains('active')) {
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+            } else {
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            }
+        });
+
+        // التنقل بين الصفحات
+        function switchPage(pageId, btnElement) {
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            const target = document.getElementById(pageId);
+            void target.offsetWidth;
+            target.classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('active-link');
+            });
+            if (btnElement) {
+                btnElement.classList.add('active-link');
+            }
+
+            // إغلاق القائمة بعد الاختيار
+            navMenu.classList.remove('active');
+            menuToggle.classList.remove('open');
+            menuIcon.classList.remove('fa-times');
+            menuIcon.classList.add('fa-bars');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // فتح وإغلاق بطاقات القوانين بانسيابية
+        function toggleRule(bannerElement) {
+            const content = bannerElement.nextElementSibling;
+            content.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
